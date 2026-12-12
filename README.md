@@ -224,7 +224,7 @@ docker compose exec mongo mongosh urlshortener
 ```bash
 # Backend
 cd backend
-cp .env.example .env     # fill in values
+cp .env.example .env     # set MONGODB_URI and replace placeholder JWT secrets
 npm install
 npm run dev              # nodemon on :5000
 
@@ -235,7 +235,47 @@ npm install
 npm start                # CRA on :3000
 ```
 
-Requires a MongoDB instance at `mongodb://localhost:27017`.
+Requires a MongoDB instance at `mongodb://localhost:27017`. The backend loads `backend/.env` regardless of the directory from which Node is launched.
+
+---
+
+## ☁️ Deploy on Render (single service)
+
+The backend builds and serves the React frontend, so deploy the repository as one
+Render **Web Service**:
+
+1. Push the project to GitHub and create a new **Web Service** in Render connected
+   to that repository.
+2. Leave **Root Directory** empty so both `backend/` and `frontend/` are available.
+3. Use these commands:
+
+   | Setting | Value |
+   |---------|-------|
+   | Build Command | `npm install --prefix backend && npm install --prefix frontend && npm run build --prefix backend` |
+   | Start Command | `npm start --prefix backend` |
+
+4. Add these environment variables in Render:
+
+   | Variable | Value |
+   |----------|-------|
+   | `NODE_ENV` | `production` |
+   | `MONGODB_URI` | Connection string for a hosted MongoDB database, such as MongoDB Atlas |
+   | `JWT_SECRET` | A unique, randomly generated secret of at least 32 characters |
+   | `JWT_REFRESH_SECRET` | A different, unique random secret of at least 32 characters |
+   | `BASE_URL` | Your Render service URL, for example `https://your-service.onrender.com` |
+   | `FRONTEND_URL` | The same Render service URL |
+   | `VITE_API_URL` | `/api` |
+
+   Render provides `PORT` automatically. Set `VITE_API_URL` in the service
+   environment before building; Vite embeds it into the frontend bundle.
+5. In MongoDB Atlas, allow connections from Render (or configure network access
+   for your deployment), then deploy. Open the Render service URL and check
+   `/api/health` to verify the backend is responding.
+
+The Render build installs the frontend dependencies and writes the production
+bundle to `frontend/dist`; Express serves those files and the frontend routes.
+Keep database credentials and JWT secrets in Render's environment settings, not
+in committed files.
 
 ---
 

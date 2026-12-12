@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
@@ -64,6 +66,24 @@ app.use('/api/admin', adminRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'healthy', timestamp: new Date().toISOString() });
 });
+
+// ─── Frontend ─────────────────────────────────────────────────────────────────
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+  app.get([
+    '/login',
+    '/register',
+    '/dashboard',
+    '/links',
+    '/links/create',
+    '/analytics',
+    '/analytics/:id',
+    '/admin',
+  ], (req, res) => {
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
 
 // ─── URL Redirect (short link resolution) ─────────────────────────────────────
 app.use('/', redirectRoute);

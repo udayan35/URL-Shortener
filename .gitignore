@@ -12,6 +12,7 @@ frontend/node_modules/
 
 # Build
 frontend/build/
+frontend/dist/
 backend/logs/
 
 # Docker volumes

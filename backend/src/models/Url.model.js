@@ -75,7 +75,6 @@ const urlSchema = new mongoose.Schema({
 });
 
 // ─── Indexes ───────────────────────────────────────────────────────────────────
-urlSchema.index({ shortCode: 1 });
 urlSchema.index({ owner: 1, createdAt: -1 });
 urlSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, sparse: true });
 urlSchema.index({ tags: 1 });
